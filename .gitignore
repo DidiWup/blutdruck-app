@@ -1,0 +1,8 @@
+# Messwerte und Fotos gehören nicht ins Repository
+*.xlsx
+*.csv
+*.jpg
+*.jpeg
+*.heic
+*.HEIC
+.DS_Store
