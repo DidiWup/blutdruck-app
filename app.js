@@ -405,12 +405,14 @@
         createdAt: new Date().toISOString()
       });
     }
+    var savedId = editId || entries[entries.length - 1].id;
     persist();
     resetForm();
     renderList();
     renderExportInfo();
     setView('verlauf');
     toast('Gespeichert');
+    syncEntry(savedId, 'In die Tabelle eingetragen');
   }
 
   function resetForm() {
@@ -452,6 +454,47 @@
     renderList();
     renderExportInfo();
     toast('Gelöscht');
+    syncEntry(id, 'Auch in der Tabelle gelöscht');
+  }
+
+  /* ---------------- Google Tabelle ---------------- */
+
+  function syncEntry(id, doneText) {
+    if (!BPSync.status().connected) return;
+    BPSync.touch(id).then(function () {
+      toast(BPSync.isPending(id) ? 'Tabelle folgt, sobald sie erreichbar ist' : doneText);
+    });
+  }
+
+  function setSheetStatus(text, cls) {
+    var el = $('sheetStatus');
+    el.className = 'status' + (text ? '' : ' hidden') + (cls ? ' ' + cls : '');
+    el.textContent = text;
+  }
+
+  function renderSheet() {
+    var s = BPSync.status();
+    $('sheetOff').classList.toggle('hidden', s.connected);
+    $('sheetOn').classList.toggle('hidden', !s.connected);
+    $('lnkSheet').classList.toggle('hidden', !s.sheetUrl);
+    if (s.sheetUrl) $('lnkSheet').href = s.sheetUrl; else $('lnkSheet').removeAttribute('href');
+    $('btnSheetRetry').classList.toggle('hidden', !s.pending || s.busy);
+    if (!s.connected) setSheetStatus('', '');
+    else if (s.busy) setSheetStatus('Trage Messungen ein …', '');
+    else if (s.pending) {
+      setSheetStatus((s.pending === 1 ? '1 Änderung wartet' : s.pending + ' Änderungen warten') +
+        ' auf die Übertragung. ' + (s.error || ''), 'warn');
+    } else setSheetStatus('Verbunden. Alle Messungen stehen in der Tabelle.', 'ok');
+    renderList();
+  }
+
+  function connectSheet() {
+    var btn = $('btnSheetConnect');
+    btn.disabled = true;
+    setSheetStatus('Verbinde …', '');
+    BPSync.connect($('inpSheetUrl').value).then(function () {
+      $('inpSheetUrl').value = '';
+    }, function (err) { setSheetStatus(err.message, 'err'); }).then(function () { btn.disabled = false; });
   }
 
   /* ---------------- render list ---------------- */
@@ -477,6 +520,13 @@
       meta.className = 'meta';
       meta.textContent = fmtDate(e.date) + ', ' + (e.time || '') + ' Uhr';
       card.appendChild(meta);
+
+      if (BPSync.isPending(e.id)) {
+        var wait = document.createElement('div');
+        wait.className = 'meta';
+        wait.textContent = 'Noch nicht in der Tabelle';
+        card.appendChild(wait);
+      }
 
       if (e.med) {
         var med = document.createElement('div');
@@ -659,6 +709,13 @@
 
     $('btnXlsx').addEventListener('click', exportXlsx);
     $('btnCsv').addEventListener('click', exportCsv);
+
+    $('btnSheetConnect').addEventListener('click', connectSheet);
+    $('btnSheetRetry').addEventListener('click', function () { BPSync.flush(); });
+    $('btnSheetOff').addEventListener('click', function () {
+      if (window.confirm('Verbindung trennen? Die Tabelle und die Messungen auf dem iPhone bleiben erhalten.')) BPSync.disconnect();
+    });
+    BPSync.init({ entries: function () { return entries; }, onChange: renderSheet });
 
     renderList();
     renderExportInfo();

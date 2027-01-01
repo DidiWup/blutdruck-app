@@ -2,11 +2,11 @@
 
 Mobile Web-App für das iPhone (Safari): Foto vom Display eines Blutdruckmessgeräts
 aufnehmen, Systolisch/Diastolisch/Puls (und – wenn das Gerät sie anzeigt – Datum/Uhrzeit)
-automatisch erkennen, in einer Liste speichern und als echte Excel-Datei (`.xlsx`) oder
-CSV exportieren.
+automatisch erkennen, in einer Liste speichern und direkt in eine Google Tabelle eintragen.
+Eine Excel-Datei (`.xlsx`) oder CSV lässt sich zusätzlich herunterladen.
 
-Alles läuft lokal im Browser: keine Anmeldung, kein API-Key, keine Server-Verbindung,
-keine Übertragung von Gesundheitsdaten. Die Werte werden immer in editierbaren Feldern
+Die Erkennung läuft lokal im Browser, das Foto verlässt das iPhone nie. Messwerte werden nur
+übertragen, wenn eine Google Tabelle verbunden ist, und dann nur dorthin. Die Werte werden immer in editierbaren Feldern
 angezeigt und können von Hand korrigiert werden.
 
 ## Dateien
@@ -16,6 +16,8 @@ angezeigt und können von Hand korrigiert werden.
 | `index.html` | Oberfläche (Erfassen, Verlauf, Export, Anleitung) |
 | `app.js` | Logik: Foto, Liste (localStorage), Export, Bedienung |
 | `ocr.js` | Offline-Erkennung der Siebensegment-Ziffern (Canvas/JS, ohne Abhängigkeiten) |
+| `sync.js` | Überträgt Messungen in die Google Tabelle, mit Warteschlange für Zeiten ohne Netz |
+| `google-tabelle/Code.gs` | Skript für die Google Tabelle, nimmt die Messungen entgegen |
 | `xlsx.js` | Kleiner XLSX-Generator (echte `.xlsx` mit ZIP/Office Open XML) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | PWA: Installieren auf dem Home-Bildschirm, Offline-Betrieb |
 
@@ -37,8 +39,34 @@ python3 -m http.server 8787 --directory .
 # dann http://localhost:8787 öffnen
 ```
 
-Nach Änderungen am Code in `sw.js` die Versionsnummer (`blutdruck-v4`) hochzählen, damit das
+Nach Änderungen am Code in `sw.js` die Versionsnummer (`blutdruck-v5`) hochzählen, damit das
 iPhone die neue Fassung lädt.
+
+## Google Tabelle verbinden
+
+Einmalig, am besten am Mac, rund fünf Minuten:
+
+1. Neue Tabelle anlegen: <https://sheets.new>
+2. **Erweiterungen → Apps Script** öffnen, den vorhandenen Inhalt löschen, den Inhalt von
+   [`google-tabelle/Code.gs`](google-tabelle/Code.gs) einfügen und speichern.
+3. **Bereitstellen → Neue Bereitstellung**, Typ **Web-App** wählen:
+   - Ausführen als: **Ich**
+   - Zugriff: **Jeder** (nicht „Jeder mit Google-Konto“)
+4. **Bereitstellen**, Zugriff erlauben. Google warnt vor einer nicht überprüften App. Das ist
+   das eben eingefügte eigene Skript: **Erweitert → Zu … wechseln**.
+5. Die **Web-App-URL** (endet auf `/exec`) kopieren und aufs iPhone bringen.
+6. In der App unter **Tabelle** einfügen und **Verbinden** antippen. Vorhandene Messungen
+   werden nachgetragen.
+
+Wissenswertes:
+
+- **Die Web-App-URL geheim halten.** Wer sie kennt, kann Zeilen eintragen und mit bekannter ID
+  ändern. Messwerte herausgeben kann das Skript nicht. Die URL gehört nicht in dieses Repository.
+- Ändern und Löschen in der App wirkt auch in der Tabelle, umgekehrt nicht.
+- Spalte H enthält die ausgeblendete ID. Die Spalten A bis H bitte so lassen, ab Spalte I ist Platz
+  für Eigenes.
+- Safari und die App auf dem Home-Bildschirm speichern getrennt. Dort verbinden, wo gemessen wird.
+- Als Excel-Datei: in Google Tabellen **Datei → Herunterladen → Microsoft Excel (.xlsx)**.
 
 ## Auf dem iPhone
 
@@ -46,7 +74,7 @@ iPhone die neue Fassung lädt.
 2. **Erfassen → „Foto aufnehmen“**: Display fotografieren (ganze Zahlen, scharf, möglichst gerade).
 3. Werte prüfen/korrigieren, **Tabletteneinnahme** (Ja/Nein) wählen → **Speichern**.
 4. **Verlauf**: bearbeiten oder löschen.
-5. **Export**: „Excel-Datei (.xlsx)“ → Datei landet in *Dateien → Downloads*.
+5. **Tabelle**: Google Tabelle öffnen oder eine Excel-Datei herunterladen (landet in *Dateien → Downloads*).
 6. **Zum Home-Bildschirm**: Safari → Teilen-Symbol → „Zum Home-Bildschirm“ → „Hinzufügen“.
 
 ## Tipps zur Erkennung
@@ -66,7 +94,7 @@ iPhone die neue Fassung lädt.
 
 ## Daten sichern
 
-Die Messwerte liegen nur im Browser-Speicher dieses iPhones. Wer die Website-Daten in Safari
+Ohne verbundene Google Tabelle liegen die Messwerte nur im Browser-Speicher dieses iPhones. Wer die Website-Daten in Safari
 löscht oder das Gerät wechselt, verliert sie. Deshalb regelmäßig die Excel-Datei exportieren.
 Sie enthält jedes Mal alle Einträge. Einlesen kann die App eine vorhandene Excel-Datei nicht.
 

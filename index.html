@@ -216,7 +216,25 @@
   <!-- ============ EXPORT ============ -->
   <section id="view-export" class="view">
     <div class="card">
-      <h2>Excel-Export</h2>
+      <h2>Google Tabelle</h2>
+      <div id="sheetOff">
+        <p class="export-info">Einmal verbinden, danach schreibt „Speichern“ jede Messung sofort in deine Tabelle. Übertragen werden die Messwerte samt Notiz, das Foto bleibt auf dem iPhone.</p>
+        <div class="field">
+          <label for="inpSheetUrl">Web-App-URL</label>
+          <input id="inpSheetUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…/exec" style="font-size:16px;">
+        </div>
+        <button class="big-btn" type="button" id="btnSheetConnect">Verbinden</button>
+        <p class="export-info"><a href="https://github.com/DidiWup/blutdruck-app#google-tabelle-verbinden" target="_blank" rel="noopener">So kommst du an die URL</a></p>
+      </div>
+      <div id="sheetOn" class="hidden">
+        <a class="big-btn hidden" id="lnkSheet" target="_blank" rel="noopener" style="text-decoration:none;">Tabelle öffnen</a>
+        <button class="big-btn secondary hidden" type="button" id="btnSheetRetry">Jetzt nachtragen</button>
+        <button class="big-btn ghost" type="button" id="btnSheetOff">Verbindung trennen</button>
+      </div>
+      <div id="sheetStatus" class="status hidden" role="status"></div>
+    </div>
+    <div class="card">
+      <h2>Als Datei sichern</h2>
       <p class="export-info">Alle Einträge werden als echte Excel-Datei (<strong>.xlsx</strong>) mit den Spalten Datum, Uhrzeit, Systolisch, Diastolisch, Puls, Tabletteneinnahme und Notiz exportiert – sortiert nach Datum und Uhrzeit.</p>
       <p class="export-info" id="exportCount">Keine Einträge vorhanden.</p>
       <button class="big-btn" type="button" id="btnXlsx" disabled>Excel-Datei (.xlsx) herunterladen</button>
@@ -233,10 +251,10 @@
       <div class="help-step"><div class="n">2</div><div>Auf <strong>„Erfassen“</strong> tippen und <strong>„Foto aufnehmen“</strong> wählen. Das Display des Messgeräts vollständig und möglichst gerade fotografieren; die Zahlen sollen scharf sein.</div></div>
       <div class="help-step"><div class="n">3</div><div>Die App füllt Systolisch, Diastolisch und Puls (und Datum/Uhrzeit, wenn das Gerät sie anzeigt). Werte <strong>prüfen und bei Bedarf korrigieren</strong> – Tippen in die Felder genügt. Bei <strong>Tabletteneinnahme</strong> „Ja“ oder „Nein“ antippen. Dann <strong>„Speichern“</strong>.</div></div>
       <div class="help-step"><div class="n">4</div><div>Unter <strong>„Verlauf“</strong> lassen sich Einträge bearbeiten oder löschen. Alles bleibt auf dem iPhone gespeichert (auch nach dem Schließen der Seite).</div></div>
-      <div class="help-step"><div class="n">5</div><div>Unter <strong>„Export“</strong> die <strong>Excel-Datei</strong> herunterladen. Die Datei landet in „Dateien“ → „Downloads“ und lässt sich mit Excel, Numbers oder Google Sheets öffnen.</div></div>
+      <div class="help-step"><div class="n">5</div><div>Unter <strong>„Tabelle“</strong> einmal deine <strong>Google Tabelle</strong> verbinden. Danach trägt „Speichern“ jede Messung von selbst ein. Eine Excel-Datei zum Herunterladen gibt es dort weiterhin.</div></div>
       <div class="help-step"><div class="n">6</div><div><strong>Zum Home-Bildschirm hinzufügen:</strong> in Safari unten auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil) tippen → nach unten scrollen → <strong>„Zum Home-Bildschirm“</strong> → <strong>„Hinzufügen“</strong>. Danach öffnet sich die App wie eine normale App im Vollbild.</div></div>
       <p class="muted" style="margin-top:12px;">Hinweis: In der In-App-Ansicht des Chats funktioniert „Zum Home-Bildschirm“ nicht. Die Seite dafür zuerst in Safari öffnen (Menü „Im Browser öffnen“ / Link kopieren).</p>
-      <p class="muted">Die Erkennung läuft komplett offline auf dem Gerät. Kein Konto, kein API-Key, keine Übertragung von Gesundheitsdaten.</p>
+      <p class="muted">Die Erkennung läuft komplett offline auf dem Gerät, das Foto verlässt es nie. Messwerte werden nur übertragen, wenn du eine Google Tabelle verbindest, und dann nur dorthin.</p>
     </div>
   </section>
 </main>
@@ -252,7 +270,7 @@
   </button>
   <button type="button" data-view="export">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-    Export
+    Tabelle
   </button>
 </nav>
 
@@ -260,6 +278,7 @@
 
 <script src="ocr.js"></script>
 <script src="xlsx.js"></script>
+<script src="sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

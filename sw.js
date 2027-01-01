@@ -1,11 +1,12 @@
 /* Service worker: caches the app shell so the app also works offline. */
-var CACHE = 'blutdruck-v4';
+var CACHE = 'blutdruck-v5';
 var ASSETS = [
   './',
   './index.html',
   './app.js',
   './ocr.js',
   './xlsx.js',
+  './sync.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
